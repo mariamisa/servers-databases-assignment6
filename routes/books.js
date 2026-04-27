@@ -9,6 +9,7 @@ router.get('/', (req, res) => { // Get all books
   try {
     res.status(200).json(books);
   } catch (error) {
+    console.error(error.message)
     res.sendStatus(500);
   }
 });
@@ -29,10 +30,16 @@ router.get('/', (req, res) => { // Get all books
 router.get('/:id', (req, res) => { // Get one book by ID
   try {
     // TODO.. 
-
+    const { id } = req.params;
+    const book = books.find(el => el.id == id)
+    if (!book) {
+      return res.sendStatus(404)
+    }
+    res.status(200).json(book)
   } catch (error) {
     // TODO.. 
-
+    console.error(error.message)
+    res.sendStatus(500);
   }
 });
 
@@ -48,12 +55,27 @@ router.get('/:id', (req, res) => { // Get one book by ID
 *     Should return 201 on successful post, and 500 on error.
 */
 router.post('/', (req, res) => {   //  Add a new book
-  try {router
-    // TODO.. 
+  try {
+    // TODO..
+    const { name, price, author_id } = req.body;
+    if (!name || !price) {
+      return res.sendStatus(400);
+    }
+    const author = authors.find(el => el.id == author_id);
+
+    const newBook = {
+      id: books[books.length - 1].id + 1,
+      name,
+      price,
+      author_id: author?.id || 99
+    }
+    books.push(newBook)
+    res.status(201).json(newBook)
 
   } catch (error) {
     // TODO.. 
-
+    console.error(error.message)
+    res.sendStatus(500);
   }
 });
 
@@ -66,9 +88,28 @@ router.put('/:id', (req, res) => { // Update a book by ID
   try {
     // TODO.. 
 
+    const id = req.params.id;
+    const { name, price, author_id } = req.body
+
+    const index = books.findIndex(el => el.id == id)
+    if (index === -1) {
+      return res.status(404).json({ status: 404, message: "book not found" })
+    }
+    const author = authors.find(el => el.id == author_id);
+
+    books[index] = {
+      ...books[index],
+      name: name ?? books[index].name,
+      price: price ?? books[index].price,
+      author_id: author?.id ?? books[index].author_id
+    };
+
+    res.status(200).json({ name, price })
+
   } catch (error) {
     // TODO.. 
-
+    console.error(error.message)
+    res.sendStatus(500);
   }
 });
 
@@ -81,9 +122,17 @@ router.delete('/:id', (req, res) => { // Delete a book by ID
   try {
     // TODO.. 
 
+    const id = req.params.id;
+    const index = books.findIndex(el => el.id == id);
+    if (index === -1) {
+      return res.sendStatus(404)
+    }
+    books.splice(index, 1);
+    return res.sendStatus(204);
   } catch (error) {
     // TODO.. 
-
+    console.error(error.message)
+    res.sendStatus(500);
   }
 });
 
